@@ -1,3 +1,8 @@
+import {
+  activeById,
+  invitationUrl,
+  resolveInvitation,
+} from "../../../lib/invites.mjs";
 import { db, tx } from "../../../lib/mysql.mjs";
 import { hash, matches, token, digest } from "../../../lib/password.mjs";
 import { current, session, setCookie, reject } from "../../../lib/session";
@@ -64,7 +69,8 @@ async function access(action, b) {
       reject("Revisa tu correo.");
     if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(nick))
       reject("Usa de 3 a 24 letras, números, puntos o guiones para tu nick.");
-    const key = digest(String(b.invite || ""));
+    const key = await resolveInvitation(db(), b.invite);
+    if (!key) reject("La invitación ya no está disponible.", 403);
     if (!(await db().execute(validInvite, [key]))[0].length)
       reject("La invitación ya no está disponible.", 403);
     const encrypted = await hash(password);
@@ -97,12 +103,32 @@ async function handle(action, b) {
   if (action === "solo") return solo(u.id, b);
   if (u.role !== "admin") reject("Acceso exclusivo del administrador.", 403);
   if (action === "invite") {
-    const raw = token();
-    await db().execute(
-      "INSERT INTO invitations(token_hash,created_by,expires_at) VALUES(?,?,UTC_TIMESTAMP()+INTERVAL 7 DAY)",
-      [digest(raw), u.id],
-    );
-    return { url: new URL("/registro#" + raw, process.env.APP_URL).href };
+    return tx(async (c) => {
+      const token_hash = digest(token());
+      const [r] = await c.execute(
+        "INSERT INTO invitations(token_hash,created_by,expires_at) VALUES(?,?,UTC_TIMESTAMP()+INTERVAL 7 DAY)",
+        [token_hash, u.id],
+      );
+      const id = r.insertId;
+      return { id, url: invitationUrl({ id, token_hash }) };
+    });
+  }
+  if (
+    ["invite-link", "revoke", "delete-invite"].includes(action) &&
+    (!Number.isSafeInteger(b.id) || b.id < 1)
+  )
+    reject("Selecciona una invitación.");
+  if (action === "invite-link") {
+    const row = await activeById(db(), b.id);
+    if (!row) reject("La invitación ya no está disponible.", 409);
+    return { id: row.id, url: invitationUrl(row) };
+  }
+  if (action === "delete-invite") {
+    const [r] = await db().execute("DELETE FROM invitations WHERE id=?", [
+      b.id,
+    ]);
+    if (!r.affectedRows) reject("La invitación ya se eliminó.", 409);
+    return { id: b.id };
   }
   if (action === "revoke") {
     const [r] = await db().execute(

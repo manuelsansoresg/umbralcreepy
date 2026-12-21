@@ -9,7 +9,7 @@ export default function Auth({ register = false }) {
   useEffect(() => {
     if (register) {
       const value = location.hash.slice(1);
-      if (/^[a-f0-9]{64}$/.test(value)) code(value);
+      if (/^(?:[1-9][0-9]{0,9}\.)?[a-f0-9]{64}$/.test(value)) code(value);
       else fail("Abre el enlace completo que te envió el administrador.");
     }
   }, [register]);

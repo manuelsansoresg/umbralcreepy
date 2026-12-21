@@ -46,7 +46,6 @@
 .account a,
 .stats span,
 .gameBadges summary,
-.inviteRow,
 .stats,
 .account,
 .soloActions {
@@ -175,14 +174,6 @@
 .gameBadges summary {
   cursor: pointer;
 }
-.inviteRow {
-  margin-top: 16px;
-  flex-wrap: wrap;
-}
-.inviteRow input {
-  min-width: 200px;
-  font-size: 14px;
-}
 .inviteRecord {
   display: flex;
   justify-content: space-between;
@@ -262,9 +253,6 @@
   }
   .gate {
     background-position: 25% center;
-  }
-  .inviteRow input {
-    flex-basis: 100%;
   }
 }
 .gameBadges h2 {
@@ -380,4 +368,108 @@ article > button.refreshRoster {
 }
 .vertical .liveModeTag {
   display: none;
+}
+.inviteList {
+  max-height: 60svh;
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inviteCard {
+  border: 1px solid #ffffff24;
+  background: #08070a80;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.inviteCard.selectedInvite {
+  border-color: #ff53668c;
+  background: linear-gradient(120deg, #32121899, #110e12);
+}
+.inviteHead {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: start;
+  gap: 6px 10px;
+}
+.inviteHead strong {
+  font: 18px var(--mono);
+}
+.inviteHead span {
+  font: 13px Arial;
+  background: #ffffff12;
+  color: #d0c9cc;
+  padding: 4px 9px;
+  border-radius: 20px;
+}
+.inviteHead .validInvite {
+  color: #92e9bc;
+  background: #1443318c;
+}
+.inviteHead small {
+  grid-column: 1/-1;
+  text-transform: none;
+  justify-content: start;
+  letter-spacing: 0;
+  font: 13px Arial;
+  color: #bfb6bc;
+}
+.inviteTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.inviteTools button {
+  height: 38px;
+  font-size: 16px;
+  padding: 0 10px;
+  gap: 6px;
+}
+.inviteTools svg {
+  width: 16px;
+  height: 16px;
+}
+.inviteTools .removeInvite {
+  color: #ff8492;
+  border-color: #ff52643f;
+}
+.inviteUrl,
+.inviteConfirm {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.inviteUrl input {
+  flex: auto;
+  font: 14px Arial;
+  height: 42px;
+}
+.inviteConfirm {
+  border-top: 1px solid #ffffff26;
+}
+.invitations [role="status"]:not(:empty) {
+  margin-top: 12px;
+  color: #fbcdcf;
+}
+@media (max-width: 600px) {
+  .inviteTools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .inviteTools button {
+    padding: 0 3px;
+    height: 42px;
+  }
+  .inviteCard {
+    padding: 12px;
+  }
+  .inviteList {
+    max-height: none;
+  }
 }
