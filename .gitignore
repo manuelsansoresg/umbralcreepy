@@ -1,1 +1,10 @@
+node_modules/
+.next/
+generated_images/
+*.zip
 .DS_Store
+.env*
+!.env.example
+*.log
+
+.versionado/

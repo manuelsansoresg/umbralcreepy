@@ -1,0 +1,278 @@
+.gate {
+  background:
+    linear-gradient(#03030655, #030306bb),
+    url(/noche.webp) center top/cover fixed;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.gate a,
+.account a,
+.panelReturn,
+.solo a,
+.notice a {
+  color: #f9edef;
+  text-decoration: none;
+}
+.gate a:hover,
+.account a:hover,
+.panelReturn:hover {
+  color: #ff5161;
+}
+.gateBox {
+  width: min(100%, 410px);
+  text-align: center;
+}
+.gateBox img {
+  width: clamp(118px, 21svh, 200px);
+}
+.glass,
+.gameBadges {
+  background: linear-gradient(140deg, #1b181cef, #0c0b0ef7);
+  border: 1px solid #ffffff29;
+  border-radius: 18px;
+  box-shadow: 0 12px 55px #0008;
+  padding: clamp(18px, 4vw, 30px);
+  margin: 16px 0;
+  text-align: left;
+}
+.gateBox .glass {
+  text-align: center;
+  margin-top: 4px;
+  border-top-color: #c82135;
+}
+.gate small,
+.account a,
+.stats span,
+.gameBadges summary,
+.inviteRow,
+.stats,
+.account,
+.soloActions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.gate small {
+  justify-content: center;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.gate h1,
+.solo h1 {
+  font-size: clamp(30px, 5vw, 46px);
+  text-transform: uppercase;
+  margin: 14px 0 24px;
+  white-space: normal;
+}
+.gate h1 {
+  mask-image: none;
+}
+.gate form {
+  display: grid;
+  gap: 17px;
+  margin: 0;
+  text-align: left;
+}
+.gate label {
+  display: grid;
+  gap: 6px;
+}
+.gate input,
+.solo input {
+  width: 100%;
+  font: 16px Arial;
+  cursor: text;
+}
+.gate input:focus,
+.solo input:focus {
+  outline: 1px solid #ff3147;
+}
+.gate button,
+.solo button {
+  font-size: 18px;
+}
+.gate .primary {
+  height: 48px;
+}
+.gate button:disabled,
+.solo form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.gateBox p {
+  margin-bottom: 0;
+}
+.gate [role="alert"],
+.solo [role="alert"],
+.gate .notice,
+.notice {
+  color: #ff959c;
+}
+.gate [role="status"]:not(:empty) {
+  margin: 12px 0;
+}
+.dashboard {
+  width: min(100%, 960px);
+  min-width: 0;
+  align-self: start;
+}
+.gate {
+  grid-template-columns: minmax(0, 1fr);
+}
+.account {
+  max-width: 960px;
+  margin: 0 auto 20px;
+  gap: 20px;
+}
+.account img {
+  width: 74px;
+  display: block;
+}
+.account b {
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.account a,
+.account b {
+  font-size: 19px;
+}
+.account svg,
+.stats svg,
+.gameBadges svg {
+  color: #ff4859;
+}
+.dashboard h2 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+.scrollTable {
+  overflow: auto;
+  max-height: 45vh;
+}
+.dashboard table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 14px Arial;
+}
+.dashboard td,
+.dashboard th {
+  padding: 14px 12px;
+  border-bottom: 1px solid #ffffff21;
+}
+.dashboard th {
+  background: #211c21;
+  position: sticky;
+  top: 0;
+}
+.dashboard details {
+  margin-top: 20px;
+}
+.dashboard summary,
+.gameBadges summary {
+  cursor: pointer;
+}
+.inviteRow {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.inviteRow input {
+  min-width: 200px;
+  font-size: 14px;
+}
+.inviteRecord {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid #ffffff21;
+  padding: 11px 0;
+  margin-top: 10px;
+  font: 14px Arial;
+}
+.inviteRecord button {
+  height: 34px;
+  font-size: 16px;
+}
+.solo main {
+  max-width: 780px;
+}
+.stats,
+.soloActions {
+  justify-content: center;
+  gap: 24px;
+  margin: 14px 0 20px;
+}
+.solo .advance {
+  margin: 20px auto;
+}
+.solo .answer {
+  gap: 14px;
+}
+.solo .answer strong {
+  max-width: 95%;
+  overflow-wrap: anywhere;
+}
+.gameBadges {
+  padding: 18px;
+}
+.gameBadges summary:after {
+  content: "+";
+  margin-left: auto;
+}
+.gameBadges[open] summary:after {
+  content: "−";
+}
+@media (max-width: 600px) {
+  .account {
+    gap: 12px;
+  }
+  .account img {
+    width: 49px;
+  }
+  .account a,
+  .account b {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .account a svg {
+    display: none;
+  }
+  .stats {
+    gap: 11px;
+    font-size: 16px;
+  }
+  .solo form button {
+    padding: 0 10px;
+    font-size: 16px;
+  }
+  .solo input {
+    padding: 0 9px;
+    font-size: 15px;
+  }
+  .solo main {
+    margin-top: 20px;
+  }
+  .solo .stage {
+    min-height: 170px;
+  }
+  .gate {
+    background-position: 25% center;
+  }
+  .inviteRow input {
+    flex-basis: 100%;
+  }
+}
+.gameBadges h2 {
+  font-size: 26px;
+}
+.gateBox form label {
+  min-width: 0;
+}
+.gateBox form {
+  grid-template-columns: minmax(0, 1fr);
+}
