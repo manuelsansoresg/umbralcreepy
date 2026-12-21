@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import {
   Trophy,
@@ -29,14 +30,7 @@ import {
 
 import { titles } from "../../lib/movies.mjs";
 const ids = titles.map((_, i) => i);
-function shuffle(a) {
-  a = [...a];
-  for (let i = a.length - 1; i > 0; i--) {
-    let j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+import { moveLive } from "../../lib/live.mjs";
 const pad = (n) => String(n).padStart(2, "0");
 import Picture from "../Picture";
 function Results({ players, replay, resume }) {
@@ -77,7 +71,7 @@ function Results({ players, replay, resume }) {
         {players.map((p, i) => {
           if (i && players[i - 1].score !== p.score) place = i + 1;
           return (
-            <li key={p.name} className={p.score > 0 ? "place" + place : ""}>
+            <li key={p.id} className={p.score > 0 ? "place" + place : ""}>
               <span>{pad(place)}</span>
               <b>@{p.name}</b>
               {place <= 3 && p.score > 0 && <Trophy />}
@@ -96,16 +90,6 @@ function Results({ players, replay, resume }) {
     </main>
   );
 }
-const initial = {
-  order: ids,
-  index: 0,
-  step: 0,
-  open: false,
-  players: [],
-  winner: "",
-  duration: 30,
-  finished: false,
-};
 function Icon({ label, children, ...props }) {
   return (
     <button title={label} aria-label={label} {...props}>
@@ -114,29 +98,66 @@ function Icon({ label, children, ...props }) {
   );
 }
 import { post } from "../client";
-export default function Game({ user, saved: record }) {
-  const revision = useRef(record?.revision || 0),
-    queue = useRef(Promise.resolve()),
-    halted = useRef(false);
+export default function Game({ user, initial, revision, accounts }) {
+  const router = useRouter();
+  const quick = !accounts;
+  const pending = useRef(false);
+  const [busy, wait] = useState(false);
   const [warning, warn] = useState("");
-
+  const [version, versionSet] = useState(revision);
   const [g, set] = useState(initial),
-    [ready, init] = useState(false),
     [modal, show] = useState(""),
     [name, type] = useState(""),
     [sound, mute] = useState(false),
     [full, expand] = useState(false),
     [vertical, cast] = useState(false);
-  const [left, time] = useState(30),
+  const [left, time] = useState(initial.duration),
     [running, run] = useState(false),
-    [view, see] = useState(0);
+    [view, see] = useState(initial.step);
   const audio = useRef();
   const { order, index, step, open, players, winner, duration } = g,
     id = order[index],
     points = (3 - step) * 100,
     last = index === order.length - 1;
-  function update(data) {
-    set((old) => ({ ...old, ...data }));
+  async function act(move, player, value) {
+    if (pending.current || warning) return;
+    pending.current = true;
+    try {
+      let next;
+      if (quick) next = moveLive(g, move, player, value);
+      else {
+        wait(true);
+        const response = await post("live", {
+          uid: user.id,
+          revision: version,
+          move,
+          id: player?.id,
+          value,
+        });
+        versionSet(response.revision);
+        next = response.state;
+      }
+      if (!next) return;
+      set(next);
+      if (["next", "restart", "hint", "duration"].includes(move)) {
+        time(next.duration);
+        see(next.step);
+      }
+      if (move !== "hint" && move !== "add") run(false);
+      if (!["add", "duration"].includes(move)) show("");
+      if (move === "add" || move === "award") type("");
+      if (next.finished) tone(660);
+      else if (move === "award") tone(540);
+      else if (move === "reveal") tone(220);
+      else if (["next", "restart", "hint"].includes(move)) tone();
+    } catch (e) {
+      show("");
+      run(false);
+      warn(e.message);
+    } finally {
+      pending.current = false;
+      wait(false);
+    }
   }
   function tone(f = 100, force = false) {
     if ((!sound && !force) || !window.AudioContext) return;
@@ -154,54 +175,17 @@ export default function Game({ user, saved: record }) {
     osc.stop(now + 0.72);
   }
   useEffect(() => {
-    try {
-      const saved =
-        record?.state || JSON.parse(localStorage.umbralV1 || "null");
-      // Mantén la ronda actual, las jugadas y su puntuación al ampliar el catálogo.
-      const previous = saved?.order;
-      const valid =
-        Array.isArray(previous) &&
-        ids.includes(saved.index) &&
-        saved.index < previous.length &&
-        new Set(previous).size === previous.length &&
-        previous.every((id) => ids.includes(id));
-      const game = valid
-        ? { ...initial, ...saved }
-        : { ...initial, order: [0, ...shuffle(ids.slice(1))] };
-      if (valid && previous.length < ids.length) {
-        const cut = saved.index + 1;
-        const remaining = ids.filter((id) => !previous.includes(id));
-        game.order = [
-          ...previous.slice(0, cut),
-          ...shuffle([...previous.slice(cut), ...remaining]),
-        ];
-      }
-      set(game);
-      time(game.duration);
-      see(game.step);
-    } catch {}
-    init(true);
+    function restore(event) {
+      if (event.persisted) location.reload();
+    }
+    window.addEventListener("pageshow", restore);
     const change = () => expand(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", change);
-    return () => document.removeEventListener("fullscreenchange", change);
+    return () => {
+      document.removeEventListener("fullscreenchange", change);
+      window.removeEventListener("pageshow", restore);
+    };
   }, []);
-  useEffect(() => {
-    if (!ready) return;
-    queue.current = queue.current
-      .then(async () => {
-        if (halted.current) return;
-        const result = await post("live", {
-          game: g,
-          uid: user.id,
-          revision: revision.current,
-        });
-        revision.current = result.revision;
-      })
-      .catch((e) => {
-        halted.current = true;
-        warn(e.message);
-      });
-  }, [ready, g]);
   useEffect(() => {
     if (!running || modal) return;
     const t = setTimeout(() => {
@@ -216,35 +200,11 @@ export default function Game({ user, saved: record }) {
     if (!left) time(duration);
     run(!running);
   }
-  function reset(data) {
-    update({ finished: false, step: 0, open: false, winner: "", ...data });
-    see(0);
-    time(data.duration ?? duration);
-    run(false);
-    show("");
-    tone();
-  }
-  function reveal() {
-    update({ open: true });
-    run(false);
-    tone(220);
-  }
-  function finish() {
-    run(false);
-    update({ finished: true });
-    show("");
-    tone(660);
-  }
+  const reveal = () => act("reveal");
+  const finish = () => act("finish");
   function next() {
-    if (open) {
-      if (last) finish();
-      else reset({ index: index + 1 });
-    } else if (step < 2) {
-      see(step + 1);
-      update({ step: step + 1 });
-      time(duration);
-      tone();
-    } else reveal();
+    if (open) act(last ? "finish" : "next");
+    else act(step < 2 ? "hint" : "reveal");
   }
   function panel(title) {
     type("");
@@ -277,35 +237,25 @@ export default function Game({ user, saved: record }) {
     return () => window.removeEventListener("keydown", key);
   });
   const award = modal === "Ganador";
-  function save(n) {
-    n = n.trim().replace(/^@+/, "").trim();
-    if (!n) return;
-    const existing = players.find(
-      (p) => p.name.toLowerCase() === n.toLowerCase(),
-    );
-    const person = existing || { name: n, score: 0 };
-    update({
-      players: [
-        ...players.filter((p) => p !== existing),
-        { ...person, score: person.score + (award ? points : 0) },
-      ].sort((a, b) => b.score - a.score),
-      winner: award ? person.name : winner,
-    });
-    if (award) {
-      show("");
-      if (last) finish();
-      else tone(540);
-    }
-    type("");
+  const clean = name.trim().replace(/^@+/, "").trim();
+  const search = clean.toLowerCase();
+  const matches =
+    (modal === "Ranking" || award ? accounts : null)?.filter(
+      (a) =>
+        a.name.toLowerCase().includes(search) &&
+        (award || !players.some((p) => p.id === a.id)),
+    ) || [];
+  const exact = matches.find((a) => a.name.toLowerCase() === search);
+  function save(person) {
+    if (!person) return;
+    act(award ? "award" : "add", person);
   }
-  function undo() {
-    update({
-      winner: "",
-      players: players
-        .map((p) => (p.name === winner ? { ...p, score: p.score - points } : p))
-        .sort((a, b) => b.score - a.score),
-    });
-  }
+  const submitPlayer = quick
+    ? clean
+      ? { id: search, name: clean }
+      : null
+    : exact;
+  const winningName = players.find((p) => p.id === winner)?.name;
   return (
     <div className={vertical ? "screen vertical" : "screen"}>
       <div className="embers">
@@ -320,10 +270,15 @@ export default function Game({ user, saved: record }) {
           />
         ))}
       </div>
+      {busy && (
+        <div className="livePending" role="status">
+          Guardando…
+        </div>
+      )}
       {warning && (
         <div className="notice" role="alert">
-          No se guardaron los últimos cambios. {warning}{" "}
-          <a href="/live">Recargar</a>
+          No se pudo confirmar el cambio. {warning}{" "}
+          <a href="/live?modo=registrados">Recargar</a>
         </div>
       )}
       <header>
@@ -340,6 +295,9 @@ export default function Game({ user, saved: record }) {
           <Clapperboard /> RONDA <b>{pad(index + 1)}</b>
           <span>/ {order.length}</span>
         </div>
+        <a className="liveModeTag" href="/live" title="Cambiar modo LIVE">
+          {quick ? "Rápida" : "Registrados"}
+        </a>
         <nav>
           {!g.finished && (
             <button
@@ -382,7 +340,7 @@ export default function Game({ user, saved: record }) {
         <Results
           players={players}
           replay={() => panel("Nueva partida")}
-          resume={() => update({ finished: false })}
+          resume={() => act("resume")}
         />
       ) : (
         <main>
@@ -421,8 +379,8 @@ export default function Game({ user, saved: record }) {
                 <strong>{titles[id]}</strong>
                 {winner ? (
                   <div className="won">
-                    <Trophy /> @{winner} +{points}{" "}
-                    <Icon label="Deshacer" onClick={undo}>
+                    <Trophy /> @{winningName} +{points}{" "}
+                    <Icon label="Deshacer" onClick={() => act("undo")}>
                       <RotateCcw />
                     </Icon>
                   </div>
@@ -482,7 +440,7 @@ export default function Game({ user, saved: record }) {
           </div>
           <div className="endActions">
             {!open && !last && (
-              <button className="skip" onClick={nextRound}>
+              <button className="skip" onClick={() => act("next")}>
                 <SkipForward /> Saltar película
               </button>
             )}
@@ -518,6 +476,9 @@ export default function Game({ user, saved: record }) {
             <h2>{modal}</h2>
             {modal === "Configuración" ? (
               <>
+                <a className="panelReturn" href="/live">
+                  Cambiar modo LIVE
+                </a>
                 <a className="panelReturn" href="/admin">
                   Volver al panel de @{user.nick}
                 </a>
@@ -527,11 +488,7 @@ export default function Game({ user, saved: record }) {
                     <button
                       key={n}
                       className={duration === n ? "primary" : ""}
-                      onClick={() => {
-                        update({ duration: n });
-                        time(n);
-                        run(false);
-                      }}
+                      onClick={() => act("duration", null, n)}
                     >
                       {n}s
                     </button>
@@ -565,51 +522,97 @@ export default function Game({ user, saved: record }) {
                   Se mezclarán las {ids.length} películas y volverás a la ronda
                   1.
                 </p>
-                <button
-                  onClick={() => reset({ order: shuffle(ids), index: 0 })}
-                >
-                  Conservar ranking
-                </button>
-                <button
-                  onClick={() =>
-                    reset({ order: shuffle(ids), index: 0, players: [] })
-                  }
-                >
-                  Borrar ranking y empezar
+                <p>
+                  {quick
+                    ? "Se borrarán los nombres y puntos de esta partida."
+                    : "El ranking de la partida volverá a cero. Cada cuenta conservará sus puntos LIVE."}
+                </p>
+                <button className="primary" onClick={() => act("restart")}>
+                  Empezar de cero
                 </button>
               </>
             ) : (
               <>
+                <p>
+                  {quick
+                    ? "Partida rápida · Los puntos se borran al salir o recargar."
+                    : "Solo cuentas registradas · Puntos guardados por nick."}
+                </p>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    save(name);
+                    save(submitPlayer);
                   }}
                 >
                   <input
+                    autoComplete="off"
                     autoFocus
-                    placeholder="@usuario de TikTok"
+                    aria-label={quick ? "Nombre del chat" : "Buscar nick"}
+                    placeholder={
+                      quick ? "@usuario de TikTok" : "Buscar nick registrado"
+                    }
                     value={name}
                     onChange={(e) => type(e.target.value)}
                     maxLength={24}
                   />
-                  <button className="primary" disabled={!name.trim()}>
+                  <button
+                    aria-label={
+                      award ? "Asignar puntos" : "Añadir participante"
+                    }
+                    className="primary"
+                    disabled={!submitPlayer || busy}
+                  >
                     {award ? "+" + points : <Plus />}
                   </button>
                 </form>
-                {!players.length && (
+                {!quick && (
+                  <>
+                    <button
+                      className="refreshRoster"
+                      onClick={() => router.refresh()}
+                      disabled={busy}
+                    >
+                      <RotateCcw size={15} />
+                      Actualizar usuarios
+                    </button>
+                    <div className="roster">
+                      {matches.slice(0, 20).map((p) => (
+                        <button
+                          key={p.id}
+                          disabled={busy}
+                          onClick={() => save(p)}
+                        >
+                          @{p.name}{" "}
+                          {award ? <b>+{points}</b> : <Plus size={16} />}
+                        </button>
+                      ))}
+                    </div>
+                    {!matches.length && (
+                      <p>
+                        {search
+                          ? "No hay coincidencias disponibles."
+                          : "Todos los usuarios están en la partida."}
+                      </p>
+                    )}
+                    {matches.length > 20 && (
+                      <p>Escribe más letras para filtrar los resultados.</p>
+                    )}
+                  </>
+                )}
+                {quick && !players.length && (
                   <p>
                     {award
                       ? "Escribe el nombre de quien acertó primero."
-                      : "Registra a los participantes del chat aquí o al revelar la película."}
+                      : "Añade nombres del chat aquí o al revelar la película."}
                   </p>
                 )}
+                {players.length > 0 && <h3>Ranking de esta partida</h3>}
                 {players.map((p, i) => (
                   <button
                     className="player"
-                    key={p.name}
-                    disabled={!award}
-                    onClick={() => save(p.name)}
+                    key={p.id}
+                    disabled={!award || busy}
+                    onClick={() => save(p)}
                   >
                     {i === 0 && p.score > 0 ? <Trophy /> : pad(i + 1)} @{p.name}{" "}
                     <b>{p.score} pts</b>
@@ -623,8 +626,4 @@ export default function Game({ user, saved: record }) {
       )}
     </div>
   );
-  function nextRound() {
-    if (last) finish();
-    else reset({ index: index + 1 });
-  }
 }

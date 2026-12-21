@@ -2,7 +2,7 @@ import { db, tx } from "../../../lib/mysql.mjs";
 import { hash, matches, token, digest } from "../../../lib/password.mjs";
 import { current, session, setCookie, reject } from "../../../lib/session";
 import { solo } from "../../../lib/solo";
-import { titles } from "../../../lib/movies.mjs";
+import { registered } from "../../../lib/registered";
 
 async function limit(key) {
   const pool = db(),
@@ -112,40 +112,7 @@ async function handle(action, b) {
     if (!r.affectedRows) reject("La invitación ya no está disponible.", 409);
     return {};
   }
-  if (action === "live") {
-    const g = b.game;
-    if (
-      !g ||
-      !Array.isArray(g.order) ||
-      g.order.length !== titles.length ||
-      new Set(g.order).size !== titles.length ||
-      !g.order.every((i) => Number.isInteger(i) && titles[i]) ||
-      !Number.isInteger(g.index) ||
-      !titles[g.index] ||
-      ![0, 1, 2].includes(g.step) ||
-      ![15, 30, 45, 60].includes(g.duration) ||
-      !Array.isArray(g.players) ||
-      !g.players.every(
-        (p) => typeof p.name === "string" && Number.isSafeInteger(p.score),
-      )
-    )
-      reject("Partida no válida.");
-    const json = JSON.stringify(g);
-    if (!b.revision)
-      await db().execute(
-        "INSERT INTO progress(user_id,mode,state) VALUES(?,'live',?)",
-        [u.id, json],
-      );
-    else {
-      const [r] = await db().execute(
-        "UPDATE progress SET state=?,revision=revision+1 WHERE user_id=? AND mode='live' AND revision=?",
-        [json, u.id, b.revision],
-      );
-      if (!r.affectedRows)
-        reject("Hay otra partida abierta. Recarga para sincronizar.", 409);
-    }
-    return { revision: b.revision + 1 };
-  }
+  if (action === "live") return registered(u.id, b);
   reject("Acción desconocida.", 404);
 }
 export async function POST(req, { params }) {
@@ -157,8 +124,7 @@ export async function POST(req, { params }) {
       reject("Origen inválido.", 403);
     const { action } = await params;
     const raw = await req.text();
-    if (raw.length > (action === "live" ? 60000 : 2048))
-      reject("Solicitud demasiado larga.", 413);
+    if (raw.length > 2048) reject("Solicitud demasiado larga.", 413);
     const body = JSON.parse(raw);
     if (!body || typeof body !== "object") reject("Datos inválidos.");
     return Response.json(await handle(action, body), {

@@ -276,3 +276,108 @@
 .gateBox form {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.liveModes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.liveModes .glass {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  margin: 0;
+  border-color: #c93d5066;
+  background: linear-gradient(120deg, #361219ee, #100e13f5);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.liveModes .glass:hover,
+.liveModes .glass:focus-visible {
+  transform: translateY(-2px);
+  border-color: #ff5161;
+}
+.liveModes svg {
+  color: #ff495b;
+  flex: none;
+}
+.liveModes span {
+  color: #d6c8cc;
+  font: 14px/1.5 Arial;
+  flex: 1;
+}
+.liveModes strong {
+  display: block;
+  color: white;
+  font: 24px "Barlow Condensed";
+  margin-bottom: 4px;
+}
+.liveModes a:last-child {
+  background: linear-gradient(120deg, #24202bef, #100e13f5);
+  border-color: #ffffff38;
+}
+.liveModeTag {
+  text-decoration: none;
+  color: #ffb3ba;
+  background: #310b14dd;
+  border: 1px solid #ff465875;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font: 11px var(--mono);
+  text-transform: uppercase;
+}
+.livePending {
+  position: fixed;
+  bottom: 10px;
+  right: 12px;
+  z-index: 100;
+  background: #111;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.roster {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-height: 25svh;
+  overflow: auto;
+}
+.roster button {
+  height: auto;
+  min-height: 40px;
+  padding: 7px 12px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.roster b,
+.roster svg {
+  color: #ff6472;
+}
+@media (max-width: 760px) {
+  .liveModes {
+    grid-template-columns: 1fr;
+  }
+  .liveModeTag {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    padding: 3px 10px;
+  }
+  .screen:has(.liveModeTag) header {
+    height: 90px;
+    padding-bottom: 26px;
+  }
+}
+article > button.refreshRoster {
+  margin: 0 0 12px;
+  height: 34px;
+  color: #e7dadd;
+  font-size: 16px;
+}
+.vertical .liveModeTag {
+  display: none;
+}

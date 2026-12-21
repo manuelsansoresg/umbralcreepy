@@ -4,7 +4,7 @@ import { ArrowRight, Trophy, Flag, Eye, Zap, LockKeyhole } from "lucide-react";
 import Account from "../Account";
 import Picture from "../Picture";
 import { post } from "../client";
-export default function Solo({ user, initial }) {
+export default function Solo({ user, initial, livePoints }) {
   const [game, set] = useState(initial),
     [answer, type] = useState(""),
     [error, fail] = useState(""),
@@ -208,6 +208,7 @@ export default function Solo({ user, initial }) {
             <Trophy />
             Logros de @{user.nick} · {badges.length} / {total}
           </summary>
+          <p>Puntos LIVE acumulados · {livePoints} pts</p>
           <p>Tu mejor resultado por película se conserva entre partidas.</p>
           {badges.map((b) => (
             <div className="inviteRecord" key={b.title}>
