@@ -1,0 +1,278 @@
+.page {
+  min-height: 100svh;
+  background:
+    linear-gradient(#07070acd, #08080bec 420px, #08080b 760px),
+    url(/noche.webp) center top / 100% auto no-repeat,
+    #08080b;
+  color: #faf7f3;
+  padding: 10px 4vw 64px;
+}
+.wrap {
+  width: min(100%, 1180px);
+  margin: auto;
+  text-align: left;
+}
+.page a {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.page :is(a, button):focus-visible {
+  outline: 3px solid white;
+  outline-offset: -3px;
+}
+.bar {
+  position: relative;
+  text-align: center;
+  border-bottom: 1px solid #ffffff20;
+  padding-bottom: 8px;
+}
+.bar a {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 25px);
+  height: 44px;
+  font-size: 19px;
+}
+.bar a:hover {
+  color: #ff4754;
+}
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 38px 0 30px;
+  flex-wrap: wrap;
+}
+.label {
+  font: 600 12px var(--mono);
+  letter-spacing: 2px;
+  color: #ff5460;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.intro h1 {
+  margin: 10px 0;
+  font-size: clamp(30px, 6vw, 70px);
+  white-space: normal;
+  text-transform: uppercase;
+  mask-image: none;
+}
+.intro p {
+  margin: 0;
+  font:
+    17px "Barlow Condensed",
+    sans-serif;
+  color: #ccc6cc;
+  letter-spacing: 0.4px;
+}
+.download {
+  padding: 0 18px;
+  border-radius: 9px;
+  font-size: 19px;
+  background: linear-gradient(#f01f31, #c80919);
+  box-shadow:
+    0 6px 28px #df071624,
+    inset 0 1px #fff5;
+  height: 50px;
+  justify-content: center;
+}
+.download span {
+  font: 11px var(--mono);
+  border-left: 1px solid #ffffff60;
+  padding-left: 10px;
+}
+.download:hover {
+  filter: brightness(1.14);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px 16px;
+}
+.card {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px #0006;
+  background: #151418;
+  border: 1px solid #ffffff24;
+  transition: border-color 0.25s;
+}
+.card:hover {
+  border-color: #e43748;
+}
+.preview {
+  border: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+}
+.preview img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.4s;
+}
+.preview:enabled:hover {
+  transform: none;
+  filter: none;
+}
+.preview:hover img {
+  transform: scale(1.035);
+}
+.preview span,
+.close {
+  border-radius: 50%;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #08080ab8;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff42;
+}
+.preview svg {
+  width: 16px;
+}
+.caption,
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.caption {
+  padding: 5px 6px 5px 13px;
+}
+.caption h2 {
+  font:
+    600 clamp(17px, 1.55vw, 22px)/1.1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0;
+}
+.caption a,
+.steps button,
+.close {
+  padding: 0;
+  width: 42px;
+  height: 42px;
+  justify-content: center;
+  flex: none;
+}
+.caption a {
+  color: #ff5262;
+  border-radius: 8px;
+}
+.caption a:hover {
+  background: #cf1428;
+  color: white;
+}
+.viewer {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: white;
+  max-width: 96vw;
+  max-height: 98dvh;
+}
+.viewer::backdrop {
+  background: #040406eb;
+  backdrop-filter: blur(12px);
+}
+:global(body):has(.viewer[open]) {
+  overflow: hidden;
+}
+.frame {
+  width: min(90vw, max(270px, (100dvh - 160px) * 0.563));
+  background: #121114;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+}
+.close {
+  z-index: 1;
+}
+.full {
+  display: block;
+  width: 100%;
+  aspect-ratio: 941/1672;
+  object-fit: contain;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  max-height: calc(100dvh - 150px);
+  touch-action: pan-y pinch-zoom;
+}
+.steps {
+  padding: 9px 12px;
+  font-size: 22px;
+  text-align: center;
+}
+.steps span {
+  font: 12px var(--mono);
+  display: block;
+  color: #bcb8bc;
+}
+.viewer .download {
+  display: flex;
+  margin: 0 12px 12px;
+}
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  .intro {
+    margin: 22px 0;
+    gap: 16px;
+    justify-content: center;
+    text-align: center;
+  }
+  .intro h1 {
+    font-size: 9.4vw;
+  }
+  .intro p {
+    font-size: 16px;
+  }
+  .intro .download {
+    width: 100%;
+  }
+  .label {
+    justify-content: center;
+    font-size: 10px;
+  }
+  .bar img {
+    width: 74px;
+    height: 74px;
+  }
+  .caption {
+    padding: 3px 2px 3px 9px;
+  }
+  .card {
+    border-radius: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview img {
+    transition: none;
+  }
+  .preview:hover img {
+    transform: none;
+  }
+}

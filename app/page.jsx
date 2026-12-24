@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Gamepad2, Heart } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Gamepad2,
+  Heart,
+  Images,
+} from "lucide-react";
 import Ambiente from "./Ambiente";
 import s from "./home.module.css";
 
@@ -79,6 +85,21 @@ export default function Home() {
           <span className={s.play}>
             Jugar ahora <ArrowRight />
           </span>
+        </Link>
+        <Link href="/wallpapers" className={s.wallpapers}>
+          <span className={s.stack} aria-hidden="true">
+            {["09", "04", "01"].map((id) => (
+              <img key={id} src={"/fondos/mini/" + id + ".webp"} alt="" />
+            ))}
+          </span>
+          <span>
+            <span className={s.kicker}>
+              <Images />
+              Galería gratis
+            </span>
+            <h2>Fondos de pantalla</h2>
+          </span>
+          <ArrowRight />
         </Link>
         <div className={s.line}>Sígueme en redes</div>
         <nav aria-label="Redes sociales" className={s.networks}>
